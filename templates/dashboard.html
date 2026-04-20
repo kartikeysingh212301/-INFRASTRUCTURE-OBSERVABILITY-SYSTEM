@@ -1,0 +1,61 @@
+
+{% extends "base.html" %}
+{% block title %}System Performance {% endblock %}
+
+{% block content %}
+
+<div class="container">
+    <h1>📊 System Monitoring Dashboard</h1>
+    <p class="time">Last Update: <span id="last-update">{{ time }}</span></p>
+    <div class="options">
+    <a href="?chart=line" class="{{ 'active' if chart_type == 'line' or not chart_type else '' }}">
+        <i class="ph ph-chart-line"></i> Line View
+    </a>
+    <a href="?chart=bar" class="{{ 'active' if chart_type == 'bar' else '' }}">
+        <i class="ph ph-chart-bar"></i> Bar View
+    </a>
+    <a href="?chart=pie" class="{{ 'active' if chart_type == 'pie' else '' }}">
+        <i class="ph ph-chart-pie"></i> Pie View
+    </a>
+</div>
+    <div class="cards">
+        <div class="card">CPU<br><span id="cpu-val">{{ cpu }}%</span></div>
+        <div class="card">Memory<br><span id="mem-val">{{ mem }}%</span></div>
+        <div class="card">Disk<br><span id="disk-val">{{ disk }}%</span></div>
+    </div>
+
+    <div class="charts-grid">
+        <img id="cpu-chart" src="{{ url_for('static', filename='charts/cpu.png') }}?t={{ timestamp }}" alt="CPU Chart">
+        <img id="mem-chart" src="{{ url_for('static', filename='charts/memory.png') }}?t={{ timestamp }}" alt="Memory Chart">
+        <img id="disk-chart" src="{{ url_for('static', filename='charts/disk.png') }}?t={{ timestamp }}" alt="Disk Chart">
+    </div>
+</div>
+
+<script>
+    function updateDashboard() {
+        // 1. Find out which chart type is active from the URL (e.g., ?chart=bar)
+        const urlParams = new URLSearchParams(window.location.search);
+        const chartType = urlParams.get('chart') || 'line';
+
+        // 2. Send that chart type to your API
+        fetch(`/api/stats?chart=${chartType}`)
+            .then(response => response.json())
+            .then(data => {
+                // Update text numbers
+                document.getElementById('cpu-val').innerText = data.cpu + '%';
+                document.getElementById('mem-val').innerText = data.mem + '%';
+                document.getElementById('disk-val').innerText = data.disk + '%';
+
+                // Update images with a cache-busting timestamp
+                const t = new Date().getTime();
+                document.getElementById('cpu-chart').src = "{{ url_for('static', filename='charts/cpu.png') }}?t=" + t;
+                document.getElementById('mem-chart').src = "{{ url_for('static', filename='charts/memory.png') }}?t=" + t;
+                document.getElementById('disk-chart').src = "{{ url_for('static', filename='charts/disk.png') }}?t=" + t;
+            });
+    }
+
+    // Update every 3 seconds
+    setInterval(updateDashboard, 3000);
+</script>
+
+{% endblock %}

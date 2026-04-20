@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}AI ChatBot{% endblock %}
+
+{% block content %}
+<style>
+/* 1. REMOVED global body/html styles that were breaking the layout */
+
+/* 2. Chat Wrapper adjustments */
+.chat-wrapper {
+  width: 100%;
+  max-width: 1000px;
+  height: calc(100vh - 160px); /* Adjusts height to fit inside the dashboard content area */
+  background: #1a1c23;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  margin: 0 auto;
+  border: 1px solid rgba(255,255,255,0.05);
+  overflow: hidden; /* Prevents double scrollbars */
+}
+
+/* HEADER */
+.chat-header {
+  padding: 15px 25px;
+  border-bottom: 1px solid #2a2d36;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1a1c23;
+}
+
+.chat-header h2 { font-size: 1.1rem; color: #fff; }
+
+.status { color: #22c55e; font-size: 0.85rem; }
+
+/* BODY */
+.chat-body {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  background: #13151c;
+  display: flex;
+  flex-direction: column;
+}
+
+/* MESSAGE BUBBLES */
+.message { display: flex; margin-bottom: 20px; align-items: flex-end; width: 100%; }
+
+.bot { justify-content: flex-start; }
+.user { justify-content: flex-end; }
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bot-avatar { background: #334155; color: #cbd5e1; margin-right: 10px; }
+.user-avatar { background: #4f46e5; color: #fff; margin-left: 10px; order: 2; }
+
+.bubble {
+  padding: 12px 16px;
+  border-radius: 15px;
+  max-width: 70%;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.bot .bubble { background: #1f222b; color: #e5e7eb; border-bottom-left-radius: 2px; }
+.user .bubble { background: #4f46e5; color: #ffffff; border-bottom-right-radius: 2px; }
+
+/* FOOTER */
+.chat-footer {
+  padding: 20px;
+  display: flex;
+  gap: 12px;
+  border-top: 1px solid #2a2d36;
+  background: #1a1c23;
+}
+
+.chat-footer input {
+  flex: 1;
+  padding: 12px 18px;
+  border-radius: 12px;
+  border: 1px solid #2a2d36;
+  outline: none;
+  background: #0f1117;
+  color: #ffffff;
+  transition: border 0.3s;
+}
+
+.chat-footer input:focus { border-color: #4f46e5; }
+
+.chat-footer button {
+  padding: 0 25px;
+  border-radius: 12px;
+  border: none;
+  background: #4f46e5;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.chat-footer button:hover { background: #4338ca; }
+
+/* Hide scrollbar but keep functionality */
+.chat-body::-webkit-scrollbar { width: 6px; }
+.chat-body::-webkit-scrollbar-thumb { background: #2a2d36; border-radius: 10px; }
+
+</style>
+
+<div class="chat-wrapper">
+    <header class="chat-header">
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <a href="{{ url_for('dashboard') }}" style="color: #9ca3af;"><i class="fas fa-arrow-left"></i></a>
+            <h2>AI Assistant</h2>
+        </div>
+        <span class="status">● Online</span>
+    </header>
+
+    <main class="chat-body" id="messages">
+        <div class="message bot">
+            <div class="avatar bot-avatar">AI</div>
+            <div class="bubble">Hello! I'm your system assistant. How can I help you with your dashboard today?</div>
+        </div>
+    </main>
+
+    <footer class="chat-footer">
+        <input type="text" id="input" placeholder="Ask me about your system..." autocomplete="off" />
+        <button id="sendBtn">Send</button>
+    </footer>
+</div>
+
+<script>
+    const input = document.getElementById("input");
+    const messages = document.getElementById("messages");
+    const sendBtn = document.getElementById("sendBtn");
+
+    function scrollToBottom() {
+        messages.scrollTo({ top: messages.scrollHeight, behavior: 'smooth' });
+    }
+
+    function appendMessage(role, text) {
+        const isBot = role === 'bot';
+        const msgHtml = `
+            <div class="message ${role}">
+                <div class="avatar ${isBot ? 'bot-avatar' : 'user-avatar'}">${isBot ? 'AI' : 'You'}</div>
+                <div class="bubble">${text}</div>
+            </div>
+        `;
+        messages.insertAdjacentHTML('beforeend', msgHtml);
+        scrollToBottom();
+    }
+
+    async function send() {
+        const text = input.value.trim();
+        if (!text) return;
+
+        appendMessage('user', text);
+        input.value = "";
+
+        try {
+            const response = await fetch("/chatBOT", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ query: text })
+            });
+            const data = await response.json();
+            appendMessage('bot', data.reply);
+        } catch (error) {
+            appendMessage('bot', "Sorry, I lost connection to the server.");
+        }
+    }
+
+    sendBtn.onclick = send;
+    input.onkeydown = (e) => { if (e.key === "Enter") send(); };
+</script>
+{% endblock %}

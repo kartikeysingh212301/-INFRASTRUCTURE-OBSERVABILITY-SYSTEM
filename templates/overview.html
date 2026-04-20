@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}System Overview{% endblock %}
+
+{# This highlights 'Overview' in the sidebar #}
+{% set active_page = 'overview' %}
+
+{% block content %}
+    <h1>Welcome, {{ username }}</h1>
+    <p style="color: var(--text-dim);">Select a module from the sidebar to begin monitoring.</p>
+
+    <div style="margin-top: 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+        <div style="background: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--border);">
+            <h3>Active Sessions</h3>
+            <p style="font-size: 1.5rem; color: var(--accent-blue);">12</p>
+        </div>
+        <div style="background: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--border);">
+            <h3>System Status</h3>
+            <p style="color: #22c55e;">All Systems Operational</p>
+        </div>
+    </div>
+{% endblock %}

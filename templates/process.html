@@ -1,0 +1,31 @@
+
+
+<html>
+<head>
+    <title>System Resource Usage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta http-equiv="refresh" content="10">
+</head>
+<body>
+
+<div class="container">
+    <h1>📊 System Resource Usage</h1>
+    <p class="time">Last updated: {{ time }}</p>
+
+    <div class="cards">
+        <div class="card">CPU<br><span>{{ cpu }}%</span></div>
+        <div class="card">Memory<br><span>{{ mem }}%</span></div>
+        <div class="card">Disk<br><span>{{ disk }}%</span></div>
+    </div>
+
+    <h2 class="section-title">🔍 Process-wise Resource Utilization</h2>
+
+    <!-- 2x2 layout -->
+    <div class="charts-grid">
+        <img src="{{ url_for('static', filename='charts/cpu_process.png') }}">
+        <img src="{{ url_for('static', filename='charts/memory_process.png') }}">
+    </div>
+</div>
+
+</body>
+</html>

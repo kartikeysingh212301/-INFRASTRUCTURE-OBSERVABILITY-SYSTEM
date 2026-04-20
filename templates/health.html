@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}System Health Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    /* Scoped styles to match your dashboard theme */
+    .health-container {
+        color: white;
+        text-align: center;
+    }
+
+    .health-card {
+        background-color: #1e293b;
+        padding: 20px;
+        width: 100%;
+        max-width: 450px;
+        margin: 20px auto;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .metric { margin-bottom: 18px; }
+    
+    .metric-header {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        margin-bottom: 6px;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 10px;
+        background-color: #334155;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 6px;
+        transition: width 0.5s ease;
+    }
+
+    /* Progress and Status colors */
+    .good-fill, .status.good { background-color: #22c55e; }
+    .warning-fill, .status.warning { background-color: #f59e0b; }
+    .critical-fill, .status.critical { background-color: #ef4444; }
+
+    .status {
+        padding: 3px 8px;
+        border-radius: 5px;
+        font-size: 12px;
+        text-transform: uppercase;
+    }
+
+    .overall {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 15px;
+        font-size: 14px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .charts-wrapper {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+    }
+
+    .chart-container {
+        width: 340px;
+        height: 220px;
+        background-color: #020617;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .chart-container h4 {
+        margin-bottom: 10px;
+        font-size: 13px;
+        color: #94a3b8;
+    }
+</style>
+
+<div class="health-container">
+    <h2>System Health Intelligence</h2>
+
+    <div class="health-card">
+        <div class="metric">
+            <div class="metric-header">
+                <span><i class="ph ph-microchip"></i> CPU Usage</span>
+                <span id="cpu-value">--%</span>
+            </div>
+            <div class="progress-bar"><div id="cpu-bar" class="progress-fill"></div></div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-header">
+                <span><i class="ph ph-memory"></i> Memory Usage</span>
+                <span id="memory-value">--%</span>
+            </div>
+            <div class="progress-bar"><div id="memory-bar" class="progress-fill"></div></div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-header">
+                <span><i class="ph ph-hard-drive"></i> Disk Usage</span>
+                <span id="disk-value">--%</span>
+            </div>
+            <div class="progress-bar"><div id="disk-bar" class="progress-fill"></div></div>
+        </div>
+
+        <div class="overall">
+            <span>Overall Status:</span>
+            <span id="overall-status" class="status">--</span>
+        </div>
+
+        <div class="overall">
+            <span>Health Score:</span>
+            <span id="health-score">-- / 100</span>
+        </div>
+    </div>
+
+    <div class="charts-wrapper">
+        <div class="chart-container"><h4>CPU HISTORY (%)</h4><canvas id="cpuChart"></canvas></div>
+        <div class="chart-container"><h4>MEMORY HISTORY (%)</h4><canvas id="memoryChart"></canvas></div>
+        <div class="chart-container"><h4>DISK HISTORY (%)</h4><canvas id="diskChart"></canvas></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    let cpuChart, memoryChart, diskChart;
+
+    function setStatus(elementId, status) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        el.innerText = status;
+        el.className = "status " + status.toLowerCase();
+    }
+
+    async function fetchSystemHealth() {
+        try {
+            const response = await fetch("/api/system-health");
+            const data = await response.json();
+
+            updateBar("cpu", data.cpu_usage, data.cpu_status);
+            updateBar("memory", data.memory_usage, data.memory_status);
+            updateBar("disk", data.disk_usage, data.disk_status);
+
+            setStatus("overall-status", data.overall_status);
+
+            const avgUsage = (data.cpu_usage + data.memory_usage + data.disk_usage) / 3;
+            document.getElementById("health-score").innerText = Math.round(100 - avgUsage) + " / 100";
+        } catch (err) {
+            console.error("Health fetch error:", err);
+        }
+    }
+
+    function updateBar(type, value, status) {
+        const valEl = document.getElementById(type + "-value");
+        const barEl = document.getElementById(type + "-bar");
+        if (valEl) valEl.innerText = value + "%";
+        if (barEl) {
+            barEl.style.width = value + "%";
+            barEl.className = "progress-fill " + status.toLowerCase() + "-fill";
+        }
+    }
+
+    function createChart(ctx, label, data, color) {
+        return new Chart(ctx, {
+            type: "line",
+            data: {
+                labels: data.map((_, i) => i + 1),
+                datasets: [{
+                    label: label,
+                    data: data,
+                    borderColor: color,
+                    backgroundColor: color.replace('rgb', 'rgba').replace(')', ', 0.2)'),
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 2,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { display: false },
+                    y: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.05)' } }
+                }
+            }
+        });
+    }
+
+    async function fetchHistory() {
+        try {
+            const response = await fetch("/api/health-history");
+            const data = await response.json();
+
+            if (!data.cpu || data.cpu.length === 0) return;
+
+            if (!cpuChart) {
+                cpuChart = createChart(document.getElementById("cpuChart").getContext("2d"), "CPU %", data.cpu, "rgb(59,130,246)");
+                memoryChart = createChart(document.getElementById("memoryChart").getContext("2d"), "Memory %", data.memory, "rgb(34,197,94)");
+                diskChart = createChart(document.getElementById("diskChart").getContext("2d"), "Disk %", data.disk, "rgb(249,115,22)");
+            } else {
+                cpuChart.data.labels = data.cpu.map((_, i) => i + 1);
+                cpuChart.data.datasets[0].data = data.cpu;
+                cpuChart.update('none');
+
+                memoryChart.data.labels = data.memory.map((_, i) => i + 1);
+                memoryChart.data.datasets[0].data = data.memory;
+                memoryChart.update('none');
+
+                diskChart.data.labels = data.disk.map((_, i) => i + 1);
+                diskChart.data.datasets[0].data = data.disk;
+                diskChart.update('none');
+            }
+        } catch (err) {
+            console.error("History fetch error:", err);
+        }
+    }
+
+    // Run immediately
+    fetchSystemHealth();
+    fetchHistory();
+
+    // Set interval for updates
+    setInterval(() => {
+        fetchSystemHealth();
+        fetchHistory();
+    }, 3000);
+</script>
+{% endblock %}

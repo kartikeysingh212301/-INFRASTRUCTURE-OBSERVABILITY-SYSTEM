@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}User Profile{% endblock %}
+
+{% set active_page = 'user' %}
+
+{% block content %}
+<div style="padding: 20px; max-width: 600px;">
+
+    <h1>User Profile</h1>
+
+    <div style="
+        margin-top: 20px;
+        background: var(--card-bg);
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+    ">
+
+        {% if user %}
+            <p><strong>Username:</strong> {{ user.username }}</p>
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <p><strong>User ID:</strong> {{ user.id }}</p>
+
+            <p>
+                <strong>Permission Status:</strong>
+                {% if user.has_agreed %}
+                    <span style="color: #22c55e;">Granted ✅</span>
+                {% else %}
+                    <span style="color: #ef4444;">Not Granted ❌</span>
+                {% endif %}
+            </p>
+        {% else %}
+            <p>User data not found.</p>
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

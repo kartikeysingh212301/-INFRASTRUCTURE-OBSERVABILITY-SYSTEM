@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Alerts Log</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            --bg: #020617;
+            --card: #0f172a;
+            --text: #f8fafc;
+            --critical: #ef4444; /* Red */
+            --warning: #f59e0b;  /* Orange */
+            --normal: #38bdf8;   /* Blue */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .alert-container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--card);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .alert-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .icon-circle {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 20px;
+        }
+
+        .content { flex-grow: 1; }
+        .content h4 { margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; }
+        .content p { margin: 4px 0 0; color: #94a3b8; font-size: 13px; }
+        .timestamp { font-size: 12px; color: #64748b; margin-left: 10px; }
+
+        /* Level Specific Colors */
+        .level-critical { border-left: 5px solid var(--critical); }
+        .level-critical .icon-circle { background: rgba(239, 68, 68, 0.1); color: var(--critical); }
+
+        .level-warning { border-left: 5px solid var(--warning); }
+        .level-warning .icon-circle { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+
+        .level-normal { border-left: 5px solid var(--normal); }
+        .level-normal .icon-circle { background: rgba(56, 189, 248, 0.1); color: var(--normal); }
+    </style>
+</head>
+<body>
+
+<div class="alert-container">
+    <div class="alert-header">
+        <h2><i class="ph ph-bell-ringing"></i> Live Notifications</h2>
+        <small id="status">Scanning System...</small>
+    </div>
+    <div id="alert-list">
+        </div>
+</div>
+
+<script>
+    function fetchAlerts() {
+        fetch('/api/stats')
+            .then(res => res.json())
+            .then(data => {
+                const cpu = data.cpu;
+                if (cpu > 85) {
+                    addAlert("Critical", `Extreme CPU load detected: ${cpu}%`, "level-critical", "ph-skull");
+                } else if (cpu > 75) {
+                    addAlert("Warning", `High resource usage: ${cpu}%`, "level-warning", "ph-warning");
+                } else if (cpu > 20) {
+                    addAlert("Normal", `Routine activity detected: ${cpu}%`, "level-normal", "ph-info");
+                }
+                document.getElementById('status').innerText = "Last checked: " + data.time;
+            });
+    }
+
+    function addAlert(label, message, className, icon) {
+        const list = document.getElementById('alert-list');
+        const item = document.createElement('div');
+        item.className = `alert-item ${className}`;
+
+        item.innerHTML = `
+            <div class="icon-circle"><i class="ph-fill ${icon}"></i></div>
+            <div class="content">
+                <h4>${label} Alert</h4>
+                <p>${message}</p>
+            </div>
+            <div class="timestamp">${new Date().toLocaleTimeString()}</div>
+        `;
+
+        // Keeps only the last 10 alerts to save memory
+        if (list.children.length > 9) {
+            list.removeChild(list.lastChild);
+        }
+        list.prepend(item);
+    }
+
+    // Check every 3 seconds for immediate response
+    setInterval(fetchAlerts, 3000);
+</script>
+
+</body>
+</html>

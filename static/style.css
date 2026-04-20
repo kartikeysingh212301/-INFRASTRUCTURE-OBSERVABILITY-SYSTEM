@@ -1,0 +1,156 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: radial-gradient(circle at top, #020617, #020617);
+    color: #e5e7eb;
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 25px;
+}
+
+/* ---------- HEADER ---------- */
+h1 {
+    text-align: center;
+    font-size: 2.2rem;
+    background: linear-gradient(90deg, #38bdf8, #22c55e);
+    -webkit-background-clip: text;
+    color: transparent;
+    margin-bottom: 6px;
+}
+
+.time {
+    text-align: center;
+    font-size: 0.9rem;
+    opacity: 0.7;
+    margin-bottom: 25px;
+}
+
+/* ---------- STAT CARDS ---------- */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 22px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+}
+
+.card span {
+    display: block;
+    margin-top: 8px;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #22c55e;
+}
+
+/* ---------- OPTIONS ---------- */
+.options {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.options a {
+    display: inline-block;
+    padding: 10px 22px;
+    margin: 6px;
+    text-decoration: none;
+    color: #cbd5f5;
+    background: rgba(255,255,255,0.08);
+    border-radius: 30px;
+    transition: all 0.3s ease;
+}
+
+.options a:hover {
+    background: #38bdf8;
+    color: #020617;
+}
+
+.options a.active {
+    background: linear-gradient(135deg, #38bdf8, #22c55e);
+    color: #020617;
+    font-weight: 600;
+}
+
+/* ---------- CHART GRID ---------- */
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+}
+
+.charts-grid img {
+    width: 100%;
+    background: rgba(255,255,255,0.95);
+    padding: 12px;
+    border-radius: 18px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.4);
+    transition: transform 0.3s ease;
+}
+
+.charts-grid img:hover {
+    transform: scale(1.02);
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 900px) {
+    .cards {
+        grid-template-columns: 1fr;
+    }
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.options {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 30px;
+    margin-top: 20px;
+}
+
+.options a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    text-decoration: none;
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.options a:hover {
+    background: rgba(56, 189, 248, 0.1);
+    border-color: #38bdf8;
+    color: #38bdf8;
+}
+
+.options a.active {
+    background: #38bdf8;
+    color: #020617;
+    border-color: #38bdf8;
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+}

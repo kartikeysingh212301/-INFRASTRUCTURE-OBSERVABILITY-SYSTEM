@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset Password</title>
+    <style>
+        /* Matching your existing theme */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+
+            :root
+            {
+             --bg-dark: #080c17;
+            --card-bg: #0f172a;
+            --sidebar-bg: #0d121f;
+            --accent-blue: #0ea5e9;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+             }
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+           background: var(--bg-dark);
+
+<!--            linear-gradient(45deg, #0f0c29, #302b63, #24243e);-->
+            overflow: hidden;
+        }
+
+        .auth-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            width: 380px;
+            min-height: 400px; /* Increased slightly for extra field */
+            transition: all 0.5s ease;
+        }
+
+        .hidden { display: none !important; }
+
+        h2 { color: white; text-align: center; margin-bottom: 30px; font-weight: 300; letter-spacing: 2px; }
+
+        .input-group { position: relative; margin-bottom: 30px; }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px 5px;
+            background: none; border: none;
+            border-bottom: 1px solid rgba(255,255,255,0.5);
+            color: white; outline: none; font-size: 16px;
+        }
+
+        .input-group label {
+            position: absolute; top: 10px; left: 5px;
+            color: rgba(255,255,255,0.5); transition: 0.3s; pointer-events: none;
+        }
+
+        .input-group input:focus ~ label,
+        .input-group input:valid ~ label {
+            top: -15px; font-size: 12px; color: #00d2ff;
+        }
+
+        .auth-btn {
+            width: 100%; padding: 12px; border: none; border-radius: 30px;
+            background: linear-gradient(to right, #00d2ff, #3a7bd5);
+            color: white; font-weight: bold; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .auth-btn:hover { transform: translateY(-2px); }
+
+        .back-link {
+            display: block; text-align: center; margin-top: 25px;
+            color: #00d2ff; text-decoration: none; font-size: 13px;
+        }
+
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container">
+        <div id="verify-section" class="fade-in">
+            <h2>VERIFY ACCOUNT</h2>
+            <form id="verifyForm">
+                <div class="input-group">
+                    <input type="email" required id="verify-email">
+                    <label>Registered Email</label>
+                </div>
+                <button type="submit" class="auth-btn">Verify Email</button>
+                <a href="/" class="back-link">Back to Login</a>
+            </form>
+        </div>
+
+        <div id="reset-section" class="hidden fade-in">
+            <h2>NEW PASSWORD</h2>
+            <form id="resetForm">
+                <div class="input-group">
+                    <input type="password" required id="new-password">
+                    <label>New Password</label>
+                </div>
+                <div class="input-group">
+                    <input type="password" required id="confirm-password">
+                    <label>Confirm Password</label>
+                </div>
+                <button type="submit" class="auth-btn">Update Password</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let verifiedEmail = "";
+
+        // 1. Verify User exists
+        document.getElementById('verifyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('verify-email').value;
+
+            const response = await fetch('/verify-user', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                verifiedEmail = email;
+                document.getElementById('verify-section').classList.add('hidden');
+                document.getElementById('reset-section').classList.remove('hidden');
+            } else {
+                alert(result.message);
+            }
+        });
+
+        // 2. Reset Password Logic
+        document.getElementById('resetForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newPassword = document.getElementById('new-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+
+            // Basic match check
+            if (newPassword !== confirmPassword) {
+                alert("Passwords do not match!");
+                return;
+            }
+
+            const response = await fetch('/reset-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: verifiedEmail, new_password: newPassword })
+            });
+
+            const result = await response.json();
+            alert(result.message);
+
+            if (response.ok) {
+                window.location.href = '/'; // Redirect to login
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Consent Required</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; justify-content: center; padding: 50px; background: #f4f4f9; }
+        .card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 500px; }
+        h2 { color: #333; }
+        ul { color: #555; line-height: 1.6; }
+        .btn { background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; width: 100%; font-size: 16px; }
+        .btn:hover { background: #218838; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>System Access Agreement</h2>
+        <p>Before proceeding to the Observability Dashboard, please acknowledge that this app will monitor:</p>
+        <ul>
+            <li><strong>CPU & RAM:</strong> Real-time usage tracking.</li>
+            <li><strong>Disk Space:</strong> Storage health and path monitoring.</li>
+            <li><strong>Network:</strong> Data transfer rates.</li>
+        </ul>
+        <form method="POST">
+            <button type="submit" class="btn">I Agree and Continue</button>
+        </form>
+    </div>
+</body>
+</html>
